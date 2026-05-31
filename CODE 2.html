@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+<title>CollabMeet Pro</title>
+
+<style>
+
+body{
+font-family:Segoe UI;
+margin:0;
+background:#eef1f7;
+}
+
+header{
+background:linear-gradient(90deg,#5f9cff,#7b5cff);
+color:white;
+padding:18px;
+text-align:center;
+font-size:24px;
+font-weight:bold;
+}
+
+.topbar{
+display:flex;
+justify-content:center;
+gap:10px;
+padding:10px;
+background:white;
+box-shadow:0 2px 8px rgba(0,0,0,0.1);
+}
+
+.container{
+display:grid;
+grid-template-columns:2fr 1fr;
+gap:15px;
+padding:15px;
+}
+
+.card{
+background:white;
+border-radius:12px;
+padding:15px;
+box-shadow:0 4px 12px rgba(0,0,0,0.1);
+}
+
+video{
+width:100%;
+border-radius:10px;
+background:black;
+}
+
+.controls{
+margin-top:10px;
+display:flex;
+gap:10px;
+}
+
+button{
+background:#5f9cff;
+border:none;
+color:white;
+padding:8px 14px;
+border-radius:6px;
+cursor:pointer;
+}
+
+button:hover{
+background:#457fe0;
+}
+
+.chatBox{
+height:250px;
+overflow-y:auto;
+border:1px solid #ddd;
+padding:8px;
+border-radius:6px;
+margin-bottom:6px;
+background:#fafbff;
+}
+
+.message{
+background:#e6edff;
+padding:6px;
+margin-top:5px;
+border-radius:6px;
+font-size:14px;
+}
+
+input{
+width:100%;
+padding:8px;
+border-radius:6px;
+border:1px solid #ccc;
+}
+
+canvas{
+width:100%;
+border:1px solid #ccc;
+border-radius:6px;
+cursor:crosshair;
+}
+
+.fileList li{
+background:#f1f3f8;
+padding:5px;
+margin-top:4px;
+border-radius:4px;
+font-size:14px;
+}
+
+.userBadge{
+background:#e6edff;
+padding:5px 10px;
+border-radius:6px;
+font-size:14px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<header>
+🎥 CollabMeet Pro
+</header>
+
+<div class="topbar">
+
+<input id="username" placeholder="Enter your name">
+
+<button onclick="login()">Join</button>
+
+<span id="userDisplay" class="userBadge"></span>
+
+</div>
+
+<div class="container">
+
+<div>
+
+<div class="card">
+
+<h3>Video Meeting</h3>
+
+<video id="video" autoplay muted></video>
+
+<div class="controls">
+
+<button onclick="startCamera()">Start Camera</button>
+<button onclick="shareScreen()">Share Screen</button>
+
+</div>
+
+</div>
+
+<div class="card">
+
+<h3>Whiteboard</h3>
+
+<canvas id="board" width="600" height="250"></canvas>
+
+<br><br>
+
+<button onclick="clearBoard()">Clear Board</button>
+
+</div>
+
+</div>
+
+<div>
+
+<div class="card">
+
+<h3>Team Chat</h3>
+
+<div class="chatBox" id="chatBox"></div>
+
+<input id="chatInput" placeholder="Type message...">
+
+<button onclick="sendMessage()">Send</button>
+
+</div>
+
+<div class="card">
+
+<h3>File Sharing</h3>
+
+<input type="file" id="fileInput">
+
+<button onclick="shareFile()">Upload</button>
+
+<ul id="files" class="fileList"></ul>
+
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+let user=null
+
+function login(){
+
+user=document.getElementById("username").value
+
+if(user==""){
+alert("Enter username")
+return
+}
+
+document.getElementById("userDisplay").innerHTML="👤 "+user
+
+}
+
+async function startCamera(){
+
+let stream=await navigator.mediaDevices.getUserMedia({video:true})
+
+document.getElementById("video").srcObject=stream
+
+}
+
+async function shareScreen(){
+
+let stream=await navigator.mediaDevices.getDisplayMedia({video:true})
+
+document.getElementById("video").srcObject=stream
+
+}
+
+function sendMessage(){
+
+let msg=document.getElementById("chatInput").value
+
+if(msg=="") return
+
+let box=document.getElementById("chatBox")
+
+let div=document.createElement("div")
+
+div.className="message"
+
+div.innerText=user+": "+msg
+
+box.appendChild(div)
+
+document.getElementById("chatInput").value=""
+
+box.scrollTop=box.scrollHeight
+
+}
+
+function shareFile(){
+
+let file=document.getElementById("fileInput").files[0]
+
+if(!file) return
+
+let li=document.createElement("li")
+
+li.innerText="📁 "+file.name
+
+document.getElementById("files").appendChild(li)
+
+}
+
+let canvas=document.getElementById("board")
+
+let ctx=canvas.getContext("2d")
+
+let drawing=false
+
+canvas.onmousedown=()=>drawing=true
+canvas.onmouseup=()=>drawing=false
+
+canvas.onmousemove=(e)=>{
+
+if(!drawing) return
+
+ctx.lineWidth=2
+ctx.lineCap="round"
+
+ctx.lineTo(e.offsetX,e.offsetY)
+ctx.stroke()
+
+ctx.beginPath()
+ctx.moveTo(e.offsetX,e.offsetY)
+
+}
+
+function clearBoard(){
+
+ctx.clearRect(0,0,canvas.width,canvas.height)
+
+}
+
+</script>
+
+</body>
+</html>
